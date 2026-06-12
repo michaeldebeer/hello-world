@@ -1,0 +1,10 @@
+{
+  "name": "worldcup-pool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "refresh-data": "python3 scripts/update_data.py",
+    "test": "node --check app.js && python3 -m json.tool data/pool-data.json > /dev/null"
+  }
+}

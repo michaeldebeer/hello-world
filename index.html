@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>World Cup Pool</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="topbar" aria-label="Primary">
+        <a class="brand" href="#top" aria-label="World Cup Pool home">
+          <span class="brand-mark">WC</span>
+          <span>World Cup Pool</span>
+        </a>
+        <a class="source-link" id="sourceLink" href="#" target="_blank" rel="noreferrer">Spreadsheet source</a>
+      </nav>
+
+      <section class="hero-content" id="top">
+        <p class="eyebrow">Cape Town kickoff times &middot; Group stage predictor</p>
+        <h1>Track the pool, enter real scores, and see the table update.</h1>
+        <p class="hero-copy">
+          Built from the shared Google Sheet predictions. Results are saved in this browser only, so the pool can be
+          scored without a backend.
+        </p>
+        <div class="hero-actions">
+          <button class="primary-action" type="button" data-scroll-to="resultsPanel">Enter results</button>
+          <button class="secondary-action" type="button" data-view-button="leaderboard">View leaderboard</button>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="stats-grid" id="summaryStats" aria-label="Pool summary">
+        <article class="stat-card">
+          <span class="stat-value">--</span>
+          <span class="stat-label">Participants</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value">--</span>
+          <span class="stat-label">Matches</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value">--</span>
+          <span class="stat-label">Predictions</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value">--</span>
+          <span class="stat-label">Scored matches</span>
+        </article>
+      </section>
+
+      <section class="panel results-panel" id="resultsPanel" aria-labelledby="resultsHeading">
+        <div>
+          <p class="eyebrow">Scoring controls</p>
+          <h2 id="resultsHeading">Enter actual match results</h2>
+          <p>
+            A perfect score earns 3 points. A correct winner or draw with the wrong score earns 1 point.
+          </p>
+        </div>
+        <div class="result-tools">
+          <label>
+            Quick match
+            <select id="resultMatchSelect"></select>
+          </label>
+          <label>
+            Home goals
+            <input id="resultHomeInput" type="number" min="0" inputmode="numeric" />
+          </label>
+          <label>
+            Away goals
+            <input id="resultAwayInput" type="number" min="0" inputmode="numeric" />
+          </label>
+          <button type="button" id="saveResultButton">Save result</button>
+          <button class="quiet-button" type="button" id="clearResultsButton">Clear all</button>
+        </div>
+      </section>
+
+      <section class="tabs" aria-label="Pool views">
+        <button type="button" class="tab-button is-active" data-view-button="overview">Overview</button>
+        <button type="button" class="tab-button" data-view-button="leaderboard">Leaderboard</button>
+        <button type="button" class="tab-button" data-view-button="matches">Matches</button>
+        <button type="button" class="tab-button" data-view-button="entrants">Entrants</button>
+      </section>
+
+      <section class="view is-active" id="overviewView" data-view="overview">
+        <div class="two-column">
+          <article class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Current standings</p>
+                <h2>Leaderboard snapshot</h2>
+              </div>
+              <button class="text-button" type="button" data-view-button="leaderboard">Full table</button>
+            </div>
+            <div id="leaderboardPreview"></div>
+          </article>
+
+          <article class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Prediction trends</p>
+                <h2>Pool consensus</h2>
+              </div>
+            </div>
+            <div id="consensusSummary" class="consensus-grid"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Most divided fixtures</p>
+              <h2>Matches with the closest calls</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Match</th>
+                  <th>Fixture</th>
+                  <th>Most common call</th>
+                  <th>Split</th>
+                </tr>
+              </thead>
+              <tbody id="closeCallsBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="leaderboardView" data-view="leaderboard">
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Live scoring</p>
+              <h2>Leaderboard</h2>
+            </div>
+            <span class="muted" id="scoredMatchesLabel">0 matches scored</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Entrant</th>
+                  <th>Points</th>
+                  <th>Exact scores</th>
+                  <th>Correct result</th>
+                  <th>Played</th>
+                  <th>Avg</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="matchesView" data-view="matches">
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Fixtures</p>
+              <h2>Match predictions</h2>
+            </div>
+          </div>
+          <div class="filters">
+            <label>
+              Group
+              <select id="groupFilter"></select>
+            </label>
+            <label>
+              Search
+              <input id="matchSearch" type="search" placeholder="Team, person, or match number" />
+            </label>
+          </div>
+          <div id="matchCards" class="match-grid"></div>
+        </article>
+      </section>
+
+      <section class="view" id="entrantsView" data-view="entrants">
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Entrants</p>
+              <h2>Prediction cards</h2>
+            </div>
+            <label class="compact-label">
+              Entrant
+              <select id="entrantSelect"></select>
+            </label>
+          </div>
+          <div id="entrantSummary" class="entrant-summary"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Match</th>
+                  <th>Fixture</th>
+                  <th>Prediction</th>
+                  <th>Actual</th>
+                  <th>Points</th>
+                </tr>
+              </thead>
+              <tbody id="entrantPredictionsBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <template id="emptyStateTemplate">
+      <div class="empty-state">
+        <strong>No results yet.</strong>
+        <span>Enter actual scores above to start ranking the pool.</span>
+      </div>
+    </template>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
